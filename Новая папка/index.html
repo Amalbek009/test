@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IT FINE ACADEMY — Interaktiv Test</title>
+    <style>
+        /* --- Zamonaviy dizayn: minimal, yumaloq burchaklar, gradient fon --- */
+        :root {
+            --bg1: #f0f9ff;
+            --bg2: #eef2ff;
+            --card: #ffffff;
+            --accent: #0ea5a4;
+            --accent-dark: #0b7280;
+            --muted: #6b7280;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 920px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+            padding: 24px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 18px;
+            color: #064E3B
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        /* progress bar */
+        .progressWrap {
+            height: 10px;
+            background: #f1f5f9;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 12px
+        }
+
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            transition: width .4s ease
+        }
+
+        /* question */
+        .question {
+            margin-top: 18px
+        }
+
+        .qtext {
+            font-size: 16px;
+            color: #0f172a;
+            margin-bottom: 12px
+        }
+
+        .options {
+            display: grid;
+            gap: 10px
+        }
+
+        .opt {
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #e6eef2;
+            background: #fbfeff;
+            cursor: pointer;
+            text-align: left;
+            transition: all .18s ease
+        }
+
+        .opt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(2, 6, 23, 0.06)
+        }
+
+        .opt.selected {
+            background: linear-gradient(90deg, rgba(14, 165, 164, 0.12), rgba(11, 114, 128, 0.12));
+            border-color: rgba(14, 165, 164, 0.3)
+        }
+
+        .footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 18px;
+            gap: 12px
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 0;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .btn.primary {
+            background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+            color: white
+        }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid #e6eef2
+        }
+
+        .timer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #9b1c1c;
+            font-weight: 700
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        /* results */
+        .results {
+            margin-top: 18px
+        }
+
+        .score {
+            font-size: 20px;
+            font-weight: 700;
+            color: #064E3B
+        }
+
+        .open-list {
+            margin-top: 12px
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 86px;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #e6eef2
+        }
+
+        /* responsive */
+        @media (max-width:640px) {
+            .card {
+                padding: 16px
+            }
+
+            .question {
+                margin-top: 12px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card" id="app">
+            <!-- Header with brand -->
+            <div class="header">
+                <div class="brand">
+                    <div class="logo">IF</div>
+                    <div>
+                        <h1>IT FINE ACADEMY — Interaktiv test</h1>
+                        <div class="meta">30 savol · 100 ball · Har savolga vaqt</div>
+                    </div>
+                </div>
+                <div class="meta small" id="qInfo">Savol <span id="qIndex">1</span>/<span id="qTotal">30</span></div>
+            </div>
+
+            <!-- progress bar -->
+            <div class="progressWrap" aria-hidden>
+                <div class="progress" id="progress"></div>
+            </div>
+
+            <!-- Question area -->
+            <div class="question" id="questionArea">
+                <div class="qtext" id="qText">Loading question...</div>
+
+                <div class="options" id="options"></div>
+
+                <!-- For open (text) answers we will insert a textarea here when needed -->
+                <div id="openAnswerContainer" style="display:none; margin-top:12px;">
+                    <label class="small">Sizning javobingiz:</label>
+                    <textarea id="openAnswer" placeholder="Javobni shu yerga yozing..."></textarea>
+                </div>
+
+                <div class="footer">
+                    <div class="timer">⏳ <span id="timeLeft">25</span>s</div>
+                    <div style="display:flex; gap:8px">
+                        <button class="btn ghost" id="prevBtn">⟵ Orqaga</button>
+                        <button class="btn primary" id="nextBtn">Keyingi</button>
+                        <button class="btn" id="finishBtn">Testni yakunlash</button>
+                    </div>
+                </div>
+
+                <div class="small" style="margin-top:10px; color:var(--muted)">IT FINE ACADEMY tomonidan</div>
+            </div>
+
+            <!-- Results area (hidden until finish) -->
+            <div class="results" id="results" style="display:none">
+                <div class="score" id="scoreText"></div>
+                <div class="small" id="percentText"></div>
+                <div class="open-list" id="openList"></div>
+                <div style="margin-top:12px; display:flex; gap:8px">
+                    <button class="btn primary" id="restartBtn">Qayta boshlash</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /************************************************************************
+         * Interaktiv test — barcha savollar va logika
+         * Kod ichida tushuntiruvchi izohlar (inline comments) mavjud.
+         ************************************************************************/
+
+        // --- Savollar ma'lumotlari ---
+        // 1-20 savollar: kalitli (A/B/C/D) — har biri 3 ball
+        // 21-30 savollar: ochiq (text) — har biri 4 ball, avtomatik baholanmaydi (o'qituvchi tomonidan baholanadi)
+        // Quyidagi 'correct' maydoni faqat kalitli savollar uchun mavjud.
+        const questions = [
+            { id: 1, type: 'mcq', q: "HTML da tartibli roʻyxat (raqamlangan) uchun qaysi teg ishlatiladi?", opts: ["<ul>", "<ol>", "<li>", "<list>"], correct: 1, points: 3 },
+            { id: 2, type: 'mcq', q: "HTML elementning tashqi chetiga chekka (border) qoʻyish uchun qaysi CSS xususiyati ishlatiladi?", opts: ["padding", "margin", "border", "outline"], correct: 2, points: 3 },
+            { id: 3, type: 'mcq', q: "Matnni qalin qilish uchun HTML da eng toʻgʻri teg qaysi?", opts: ["<em>", "<strong>", "<i>", "<small>"], correct: 1, points: 3 },
+            { id: 4, type: 'mcq', q: "HTML jadvalida ustun sarlavhasi (header) uchun ishlatiladigan teg:", opts: ["<th>", "<td>", "<tr>", "<caption>"], correct: 0, points: 3 },
+            { id: 5, type: 'mcq', q: "Veb-sahifa manzilini (URL) brauzerga kiritib ochishda qaysi protokol eng ko'p ishlatiladi?", opts: ["FTP", "HTTP/HTTPS", "SMTP", "SSH"], correct: 1, points: 3 },
+            { id: 6, type: 'mcq', q: "<a href=\"file.pdf\">PDF yuklash linki</a> — bu qanday turdagi resursga ishora qiladi?", opts: ["rasm fayli", "matnli hujjat (PDF)", "tasvirni ichiga o'rnatish", "video fayl"], correct: 1, points: 3 },
+            { id: 7, type: 'mcq', q: "HTML da matnni chizib oʻtkazish (strike-through) uchun qaysi teg eskicha, lekin ishlatish mumkin?", opts: ["<s>", "<u>", "<sub>", "<kbd>"], correct: 0, points: 3 },
+            { id: 8, type: 'mcq', q: "Kompyuter viruslardan himoyalanish uchun qaysi amal zarur emas?", opts: ["Oʻzgarmas antivirusni o‘rnatish va yangilash", "Shubhali faylni ochmaslik", "Hammasini doimo avtomatik ravishda 'Run as admin' qilish", "Operatsion tizim va dasturlarni yangilab borish"], correct: 2, points: 3 },
+            { id: 9, type: 'mcq', q: "HTML da roʻyxat elementlari (<li>) faqat qaysi konteynerlarda bo'lishi mumkin?", opts: ["<div> va <span>", "<ol> va <ul>", "<p> va <h1>", "<table> va <tr>"], correct: 1, points: 3 },
+            { id: 10, type: 'mcq', q: "Brauzerda sahifani yangilash (refresh) uchun klavish kombinatsiyasi odatda nima?", opts: ["Ctrl + R yoki F5", "Alt + F4", "Ctrl + S", "Ctrl + C"], correct: 0, points: 3 },
+            { id: 11, type: 'mcq', q: "HTML da rasmni sahifaga kiritish uchun qaysi atribut kerak?", opts: ["src", "href", "action", "method"], correct: 0, points: 3 },
+            { id: 12, type: 'mcq', q: "Fayl kengaytmasi .jpg nimani bildiradi?", opts: ["Matn hujjati", "Rasm formati (JPEG)", "Audio fayl", "Arxiv"], correct: 1, points: 3 },
+            { id: 13, type: 'mcq', q: "CSS da matn markazini tekislash uchun qaysi xususiyat ishlatiladi?", opts: ["text-align: center;", "align-items: center;", "justify-content: center;", "vertical-align: middle;"], correct: 0, points: 3 },
+            { id: 14, type: 'mcq', q: "HTML formadagi ma'lumotlarni serverga yuborishda qaysi atribut ishlatiladi?", opts: ["href", "action", "src", "target"], correct: 1, points: 3 },
+            { id: 15, type: 'mcq', q: "Elektron pochta (email) yuborishda qaysi protokol asosiy hisoblanadi (e-mail jo'natish uchun)?", opts: ["FTP", "SMTP", "HTTP", "DNS"], correct: 1, points: 3 },
+            { id: 16, type: 'mcq', q: "<table> ichida qator (row) qaysi teg bilan boshlanadi?", opts: ["<td>", "<tr>", "<th>", "<tbody>"], correct: 1, points: 3 },
+            { id: 17, type: 'mcq', q: "Veb-sahifada linkni yangi oynada ochish uchun qaysi atribut ishlatiladi?", opts: ["rel=\"_blank\"", "target=\"_blank\"", "href=\"_blank\"", "open=\"_blank\""], correct: 1, points: 3 },
+            { id: 18, type: 'mcq', q: "Ma'lumotlarni zaxiralash (backup) nima uchun muhim?", opts: ["Diskni tezroq toʻldirish uchun", "Fayllarni yoʻqotish yoki zarar koʻrishdan himoyalash uchun", "Viruslarni topish uchun", "Dasturlarni yangilash uchun"], correct: 1, points: 3 },
+            { id: 19, type: 'mcq', q: "HTML5 da videoni sahifaga qoʻshish uchun qaysi teg ishlatiladi?", opts: ["<media>", "<video>", "<movie>", "<embed>"], correct: 1, points: 3 },
+            { id: 20, type: 'mcq', q: "Kompyuter xavfsizligi: kuchli parol yaratishda qaysi javob toʻgʻri emas?", opts: ["Uzun va aralash parol tanlash", "Har saytda bir xil paroldan foydalanish", "Parol menejeridan foydalanish", "Ikki faktorli autentifikatsiyani yoqish"], correct: 1, points: 3 },
+
+            // 21-30: ochiq savollar (text). Biz ularni avtomatik baholamaymiz — natijada o'qituvchi qo'lda baholaydi.
+            { id: 21, type: 'open', q: "HTML va CSS yordamida oddiy 3 ustunli jadval kodini yozing (sarlavha bilan).", points: 4 },
+            { id: 22, type: 'open', q: "<ul> va <ol> roʻyxatlari orasidagi asosiy farqni tushontiring va har biridan misol keltiring.", points: 4 },
+            { id: 23, type: 'open', q: "HTML sahifada rasmga alt atributini nima uchun qoʻyish kerakligini tushontiring va misol bering.", points: 4 },
+            { id: 24, type: 'open', q: "Operatsion tizimda fayl ruxsatlari (permissions) nima uchun kerakligini qisqacha tushontiring.", points: 4 },
+            { id: 25, type: 'open', q: "HTTPS va HTTP oʻrtasidagi asosiy farqni tushontiring. Nima uchun HTTPS kerak?", points: 4 },
+            { id: 26, type: 'open', q: "<em> va <strong> semantik farqini tushontiring.", points: 4 },
+            { id: 27, type: 'open', q: "Console orqali elementni topish va matnini o'zgartirish uchun oddiy JavaScript kodini yozing (1-2 qator).", points: 4 },
+            { id: 28, type: 'open', q: "Spam filtrlardan qochish uchun 3 ta qoidani yozing.", points: 4 },
+            { id: 29, type: 'open', q: "Fayllarni tartibga solish uchun 5 ta yaxshi amaliyot yozing.", points: 4 },
+            { id: 30, type: 'open', q: "Responsive dizayn nima va CSS media query misolini yozing (1-2 qator).", points: 4 }
+        ];
+
+        // --- Holat (state) ---
+        let currentIndex = 0; // hozirgi savol indeksi (0-based)
+        const total = questions.length;
+        const timePerQuestion = 25; // har bir savolga berilgan sekund
+        let timeLeft = timePerQuestion; // timer uchun hozirgi qoldiq
+        let timerId = null;
+
+        // Javoblarni saqlash: { questionId: {type:'mcq'|'open', answer: index or text} }
+        const answers = {};
+
+        // ---- DOM elementlarni olish ----
+        const qIndexEl = document.getElementById('qIndex');
+        const qTotalEl = document.getElementById('qTotal');
+        const qTextEl = document.getElementById('qText');
+        const optionsEl = document.getElementById('options');
+        const progressEl = document.getElementById('progress');
+        const timeLeftEl = document.getElementById('timeLeft');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const finishBtn = document.getElementById('finishBtn');
+        const openContainer = document.getElementById('openAnswerContainer');
+        const openAnswerEl = document.getElementById('openAnswer');
+        const resultsEl = document.getElementById('results');
+        const scoreText = document.getElementById('scoreText');
+        const percentText = document.getElementById('percentText');
+        const openList = document.getElementById('openList');
+        const restartBtn = document.getElementById('restartBtn');
+
+        // --- Inits ---
+        qTotalEl.textContent = total;
+
+        // Start: render birinchi savol va boshlash timer
+        renderQuestion();
+        startTimer();
+
+        // --- Funktsiyalar ---
+
+        // Render savol - agar savol turi 'mcq' bo'lsa variantlarni ko'rsatadi, 'open' bo'lsa textarea ko'rsatiladi
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            qIndexEl.textContent = currentIndex + 1;
+            qTextEl.innerHTML = q.q; // xavfsizlik: bu kod lokal va ishonchli manbadan olindi
+
+            // progress update
+            const percent = Math.round(((currentIndex) / (total)) * 100);
+            progressEl.style.width = percent + '%';
+
+            // clear old options
+            optionsEl.innerHTML = '';
+
+            if (q.type === 'mcq') {
+                openContainer.style.display = 'none';
+                // har bir variant uchun tugma yaratish
+                q.opts.forEach((opt, idx) => {
+                    const btn = document.createElement('div');
+                    btn.className = 'opt';
+                    btn.tabIndex = 0; // klaviatura bilan ham tanlash uchun
+                    btn.innerHTML = `<strong>${String.fromCharCode(65 + idx)}.</strong> ` + escapeHtml(opt);
+
+                    // agar foydalanuvchi avval tanlagan bo'lsa, uni belgila
+                    if (answers[q.id] && answers[q.id].answer === idx) { btn.classList.add('selected'); }
+
+                    // click hodisasi — javobni saqlaydi va UIni yangilaydi
+                    btn.addEventListener('click', () => {
+                        // tanlangan javobni saqlash
+                        answers[q.id] = { type: 'mcq', answer: idx };
+                        // barcha variantlardan selected class olib tashlanadi va tanlanganiga qo'shiladi
+                        Array.from(optionsEl.children).forEach(c => c.classList.remove('selected'));
+                        btn.classList.add('selected');
+                    });
+
+                    // Enter yoki Space bilan ham tanlash
+                    btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); btn.click(); } });
+
+                    optionsEl.appendChild(btn);
+                });
+            } else {
+                // open text savol
+                optionsEl.innerHTML = '';
+                openContainer.style.display = 'block';
+                // agar oldin yozilgan javob bo'lsa yuklab olamiz
+                openAnswerEl.value = answers[q.id] ? answers[q.id].answer : '';
+            }
+
+            // prev tugmasining holatini yangilash
+            prevBtn.style.visibility = currentIndex === 0 ? 'hidden' : 'visible';
+
+            // agar oxirgi savol bo'lsa Next tugmasi o'rniga Finishga yo'naltirish ham mumkin
+            nextBtn.textContent = currentIndex === total - 1 ? 'Oxirgi savol' : 'Keyingi';
+
+            // timerni yangilash
+            timeLeft = timePerQuestion;
+            updateTimerUI();
+        }
+
+        // Escapelar uchun oddiy funksiya
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // Timer start
+        function startTimer() {
+            clearInterval(timerId);
+            timerId = setInterval(() => {
+                timeLeft -= 1;
+                updateTimerUI();
+                if (timeLeft <= 0) {
+                    // vaqt tugaganda hozirgi javob avtomatik saqlanadi (agar open — avtomatik saqlanadi textarea ichidagi qiymat bilan)
+                    autoSaveCurrent();
+                    // keyingi savolga o'tish (agar oxirgi bo'lsa — test tugatiladi)
+                    if (currentIndex < total - 1) { currentIndex++; renderQuestion(); }
+                    else { finishTest(); }
+                }
+            }, 1000);
+        }
+
+        // Timer UI yangilash
+        function updateTimerUI() {
+            timeLeftEl.textContent = timeLeft;
+            // rangni o'zgartirish: oxirgi 5 soniyada qizil qilish (visual signal)
+            if (timeLeft <= 5) { timeLeftEl.style.color = '#b91c1c'; } else { timeLeftEl.style.color = ''; }
+        }
+
+        // Hozirgi savolni avtomatik saqlash — agar open savol bo'lsa, textarea ichidagi qiymat
+        function autoSaveCurrent() {
+            const q = questions[currentIndex];
+            if (q.type === 'open') {
+                const text = openAnswerEl.value.trim();
+                if (text) answers[q.id] = { type: 'open', answer: text };
+            }
+            // mcq avtomatik saqlanadi faqat agar foydalanuvchi bosgan bo'lsa; agar bosilmagan bo'lsa — saqlanmaydi (bo'sh qoladi)
+        }
+
+        // Keyingi tugma funksiyasi
+        nextBtn.addEventListener('click', () => {
+            // avval hozirgi javobni saqlaymiz
+            saveCurrent();
+            if (currentIndex < total - 1) { currentIndex++; renderQuestion(); }
+            else { finishTest(); }
+        });
+
+        // Orqaga tugma
+        prevBtn.addEventListener('click', () => {
+            saveCurrent();
+            if (currentIndex > 0) { currentIndex--; renderQuestion(); }
+        });
+
+        // Finish tugma
+        finishBtn.addEventListener('click', () => {
+            // oldingi javobni saqlab olish
+            saveCurrent();
+            // foydalanuvchiga tasdiqlash so'raymiz
+            if (confirm('Siz testni yakunlamoqchimisiz? Javoblaringiz tekshiriladi va natija chiqariladi.')) {
+                finishTest();
+            }
+        });
+
+        // Javobni saqlash funksiyasi (hozirgi savol uchun)
+        function saveCurrent() {
+            const q = questions[currentIndex];
+            if (q.type === 'open') {
+                const text = openAnswerEl.value.trim();
+                if (text) answers[q.id] = { type: 'open', answer: text };
+                else delete answers[q.id];
+            } else {
+                // MCQ: agar foydalanuvchi tanlagan bo'lsa, u optionsEl ichida tanlangan sifatida ko'rinadi
+                // biz allaqachon onClick holatida answers obyektiga saqladik, shuning uchun bu bo'sh qolishi mumkin
+            }
+        }
+
+        // Testni yakunlash — natijalarni hisoblash va ko'rsatish
+        function finishTest() {
+            clearInterval(timerId);
+            // MCQ savollari bo'yicha avtomatik baholash
+            let mcqScore = 0; let mcqMax = 0;
+            questions.forEach(q => {
+                if (q.type === 'mcq') {
+                    mcqMax += q.points;
+                    if (answers[q.id] && answers[q.id].type === 'mcq' && answers[q.id].answer === q.correct) { mcqScore += q.points; }
+                }
+            });
+
+            // Ochil savollar: ro'yxat qilib ko'rsatamiz, o'qituvchi keyin baholaydi
+            const openAnswers = questions.filter(q => q.type === 'open').map(q => ({ id: q.id, q: q.q, answer: answers[q.id] ? answers[q.id].answer : '' }));
+
+            // UI update: natijalarni ko'rsatish
+            resultsEl.style.display = 'block';
+            document.getElementById('questionArea').style.display = 'none';
+
+            scoreText.textContent = `Avtomatik baholangan (MCQ) ball: ${mcqScore} / ${mcqMax}`;
+            const percent = ((mcqScore / mcqMax) * 100).toFixed(1);
+            percentText.textContent = `MCQ bo'limining foizi: ${percent}% (20 ta yopiq savol)`;
+
+            // Ochik savollar uchun javoblar ro'yxati
+            openList.innerHTML = '<h3 class="small">Ochiq savollar (o\'qituvchi tomonidan baholanadi):</h3>';
+            openAnswers.forEach(item => {
+                const div = document.createElement('div');
+                div.style.marginTop = '10px';
+                div.innerHTML = `<strong>Savol ${item.id}:</strong> ${escapeHtml(item.q)}<br><em class="small">Javob:</em> <div style=\"background:#fbfeff;border:1px solid #e6eef2;padding:8px;border-radius:8px;margin-top:6px;\">${escapeHtml(item.answer || '(Javob berilmagan)')}</div>`;
+                openList.appendChild(div);
+            });
+
+            // Shuningdek, yig'ish uchun to'liq maksimal ball va umumiy ball (agar ochiq savollar keyin baholansa) ko'rsatamiz
+            const openMax = questions.filter(q => q.type === 'open').reduce((s, q) => s + q.points, 0);
+            const totalMax = mcqMax + openMax;
+            const provisionalTotal = mcqScore; // ochiq savollar baholanmagan holda
+
+            const totDiv = document.createElement('div');
+            totDiv.style.marginTop = '12px';
+            totDiv.innerHTML = `<div class=\"small\">Jami maksimal: ${totalMax} ball. Hozirgi avtomatik hisoblangan ball (faqat MCQ): ${provisionalTotal} ball. Ochiq savollarni baholab qo'shgandan so'ng umumiy ball yangilanadi.</div>`;
+            openList.appendChild(totDiv);
+
+            // Restart tugmasi
+            restartBtn.addEventListener('click', () => { location.reload(); });
+        }
+
+        // Qayta yuklashga tayyorlash: bu funksiya sahifa o'zgarganda (keyingi savolga o`tishdan oldin) javobni saqlaydi
+        window.addEventListener('beforeunload', function (e) {
+            // optional: foydalanuvchi testni tark etayotganini tasdiqlash
+            // e.preventDefault(); e.returnValue = '';
+        });
+
+    </script>
+</body>
+
+</html>
